@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration Form</title>
+    <link rel="stylesheet" href="form.css">
+</head>
+<body>
+
+    <form onsubmit="return validateForm()">
+        <fieldset>
+            <legend>Student Registration</legend>
+
+            <div class="field">
+                <label for="fullname">Full Name</label>
+                <input type="text" id="fullname" placeholder="Enter your full name" oninput="validateName()">
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email" oninput="validateEmail()">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password" oninput="validatePassword()">
+            </div>
+
+            <p class="error-msg" id="error">Form not filled!</p>
+
+            <div class="btn-area">
+                <button type="submit">Submit Form</button>
+            </div>
+
+        </fieldset>
+    </form>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
