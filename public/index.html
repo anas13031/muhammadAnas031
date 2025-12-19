@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamza Save Mart - Customer Management</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-store"></i> Hamza Save Mart</h1>
+            <p>Customer Management System - Track and manage your loyal customers</p>
+        </header>
+
+        <div class="tab-container">
+            <button class="tab active" onclick="showTab('customers')">
+                <i class="fas fa-users"></i> Customers
+            </button>
+            <button class="tab" onclick="showTab('add')">
+                <i class="fas fa-user-plus"></i> Add Customer
+            </button>
+            <button class="tab" onclick="showTab('api')">
+                <i class="fas fa-code"></i> API Endpoints
+            </button>
+        </div>
+
+        <div id="customers-tab" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-users"></i> Customer List</h2>
+                <div id="customersContainer" class="customers-list">
+                    <!-- Customers will be loaded here -->
+                    <div class="loading">Loading customers...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="add-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Add New Customer</h2>
+                <form id="customerForm">
+                    <div class="form-group">
+                        <label for="id"><i class="fas fa-id-card"></i> Customer ID *</label>
+                        <input type="text" id="id" name="id" placeholder="e.g., C004" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-user"></i> Full Name *</label>
+                        <input type="text" id="name" name="name" placeholder="e.g., Ali Ahmed" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="e.g., ali@example.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone"><i class="fas fa-phone"></i> Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="e.g., +92 300 1234567" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address"><i class="fas fa-home"></i> Address</label>
+                        <input type="text" id="address" name="address" placeholder="e.g., House 123, Lahore">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="membership"><i class="fas fa-crown"></i> Membership Level</label>
+                        <select id="membership" name="membership">
+                            <option value="Regular">Regular</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="totalSpent"><i class="fas fa-money-bill-wave"></i> Total Spent (Rs)</label>
+                        <input type="number" id="totalSpent" name="totalSpent" placeholder="e.g., 5000" step="0.01" min="0">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-full">
+                        <i class="fas fa-save"></i> Add Customer
+                    </button>
+                </form>
+                
+                <div id="response" class="response-box">
+                    <!-- Response messages will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="api-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-code"></i> API Documentation</h2>
+                <p>Use these endpoints to interact with the Customer API programmatically.</p>
+                
+                <div class="endpoints-grid">
+                    <div class="endpoint-card">
+                        <span class="method get">GET</span>
+                        <h3>Get All Customers</h3>
+                        <div class="endpoint-url">http://localhost:3000/customers</div>
+                        <p>Retrieve a list of all customers.</p>
+                        <button class="btn" onclick="testEndpoint('GET', '/customers')">
+                            <i class="fas fa-play"></i> Test Endpoint
+                        </button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <span class="method get">GET</span>
+                        <h3>Get Specific Customer</h3>
+                        <div class="endpoint-url">http://localhost:3000/customer/{id}</div>
+                        <p>Retrieve details of a specific customer by ID.</p>
+                        <input type="text" id="customerIdInput" placeholder="Enter Customer ID (e.g., C001)" 
+                               style="width: 100%; padding: 8px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;">
+                        <button class="btn" onclick="testGetCustomer()">
+                            <i class="fas fa-search"></i> Get Customer
+                        </button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <span class="method post">POST</span>
+                        <h3>Create New Customer</h3>
+                        <div class="endpoint-url">http://localhost:3000/customer</div>
+                        <p>Add a new customer to the system.</p>
+                        <pre style="background: #f5f5f5; padding: 10px; border-radius: 5px; font-size: 0.9rem;">
+{
+    "id": "C004",
+    "name": "New Customer",
+    "email": "new@example.com",
+    "phone": "+92 300 1112233"
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load customers if on customers tab
+            if (tabName === 'customers') {
+                loadCustomers();
+            }
+        }
+        
+        // Load customers from API
+        async function loadCustomers() {
+            try {
+                const response = await fetch('/customers');
+                const data = await response.json();
+                
+                const container = document.getElementById('customersContainer');
+                
+                if (data.success && data.customers.length > 0) {
+                    container.innerHTML = data.customers.map(customer => `
+                        <div class="customer-card">
+                            <div class="customer-header">
+                                <div class="customer-name">${customer.name}</div>
+                                <div class="customer-id">${customer.id}</div>
+                            </div>
+                            <div class="customer-details">
+                                <div><i class="fas fa-envelope"></i> ${customer.email}</div>
+                                <div><i class="fas fa-phone"></i> ${customer.phone}</div>
+                                <div><i class="fas fa-home"></i> ${customer.address}</div>
+                                <div style="margin-top: 10px;">
+                                    <span style="background: #e3f2fd; padding: 3px 8px; border-radius: 3px; margin-right: 10px;">
+                                        <i class="fas fa-crown"></i> ${customer.membership}
+                                    </span>
+                                    <span style="background: #e8f5e9; padding: 3px 8px; border-radius: 3px;">
+                                        <i class="fas fa-money-bill-wave"></i> Rs ${customer.totalSpent}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="customer-card">No customers found. Add your first customer!</div>';
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                document.getElementById('customersContainer').innerHTML = 
+                    '<div class="customer-card error">Error loading customers. Please try again.</div>';
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('customerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const customerData = {};
+            formData.forEach((value, key) => {
+                if (value) customerData[key] = value;
+            });
+            
+            // Convert numbers
+            if (customerData.totalSpent) {
+                customerData.totalSpent = parseFloat(customerData.totalSpent);
+            }
+            
+            // Show loading
+            const responseDiv = document.getElementById('response');
+            responseDiv.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Adding customer...</p>';
+            responseDiv.style.display = 'block';
+            responseDiv.className = 'response-box';
+            
+            try {
+                // Send POST request
+                const response = await fetch('/customer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(customerData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response-box success';
+                    responseDiv.innerHTML = `
+                        <h3><i class="fas fa-check-circle"></i> Customer Added Successfully!</h3>
+                        <p>${result.message}</p>
+                        <p><strong>Total Customers:</strong> ${result.total}</p>
+                        <pre>${JSON.stringify(result.customer, null, 2)}</pre>
+                        <button class="btn" onclick="showTab('customers'); loadCustomers();" style="margin-top: 10px;">
+                            <i class="fas fa-eye"></i> View All Customers
+                        </button>
+                    `;
+                    
+                    // Clear form
+                    document.getElementById('customerForm').reset();
+                    
+                } else {
+                    responseDiv.className = 'response-box error';
+                    responseDiv.innerHTML = `
+                        <h3><i class="fas fa-exclamation-circle"></i> Error</h3>
+                        <p>${result.message}</p>
+                        <p>${result.error || ''}</p>
+                    `;
+                }
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = `
+                    <h3><i class="fas fa-exclamation-circle"></i> Network Error</h3>
+                    <p>Cannot connect to server. Please make sure the server is running.</p>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        });
+        
+        // Test API endpoints
+        async function testEndpoint(method, endpoint) {
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+                
+                alert(`${method} ${endpoint}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                alert(`Error testing ${endpoint}:\n${error.message}`);
+            }
+        }
+        
+        async function testGetCustomer() {
+            const customerId = document.getElementById('customerIdInput').value.trim();
+            if (!customerId) {
+                alert('Please enter a Customer ID');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/customer/${customerId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`Customer Found: ${customerId}\n\n${JSON.stringify(data.customer, null, 2)}`);
+                } else {
+                    alert(`Error: ${data.message}`);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        // Load customers on page load
+        window.onload = loadCustomers;
+    </script>
+</body>
+</html>
